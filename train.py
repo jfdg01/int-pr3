@@ -51,12 +51,9 @@ def preprocess(df_train, df_test):
     X = df_train.drop(columns=[TARGET_COL])
     X_test = df_test.drop(columns=[TARGET_COL])
 
-    # Fill missing values with column mode
-    for col in X.columns:
-        mode_val = X[col].mode()
-        if not mode_val.empty:
-            X[col] = X[col].fillna(mode_val[0])
-            X_test[col] = X_test[col].fillna(mode_val[0])
+    # Fill missing values with -1 sentinel (trees can split on 'missing' directly)
+    X = X.fillna(-1)
+    X_test = X_test.fillna(-1)
 
     # Cyclical encoding for time features
     X = add_cyclical(X, "MONTH", 12)
