@@ -64,6 +64,16 @@ def preprocess(df_train, df_test):
     X = add_cyclical(X, "HOUR_I", 24)
     X_test = add_cyclical(X_test, "HOUR_I", 24)
 
+    # Feature engineering: binary flags
+    X["PED_INVOLVED"] = (X["NON_INVL"] > 0).astype(int)
+    X_test["PED_INVOLVED"] = (X_test["NON_INVL"] > 0).astype(int)
+
+    X["ALCOHOL_FLAG"] = (X["ALCOHOL"] == 1).astype(int)
+    X_test["ALCOHOL_FLAG"] = (X_test["ALCOHOL"] == 1).astype(int)
+
+    X["IS_WEEKEND"] = X["WEEKDAY"].isin([1, 7]).astype(int)
+    X_test["IS_WEEKEND"] = X_test["WEEKDAY"].isin([1, 7]).astype(int)
+
     X_test = X_test.reindex(columns=X.columns, fill_value=0)
 
     return X, y, X_test
