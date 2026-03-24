@@ -65,6 +65,9 @@ def preprocess(df_train, df_test):
     X["REGION_SOUTH"] = (X["REGION"] == 3).astype(int)
     X_test["REGION_SOUTH"] = (X_test["REGION"] == 3).astype(int)
 
+    X["SPEED_55_PLUS"] = (X["SPD_LIM"] >= 55).astype(int)
+    X_test["SPEED_55_PLUS"] = (X_test["SPD_LIM"] >= 55).astype(int)
+
     # Feature engineering: binary flags
     X["PED_INVOLVED"] = (X["NON_INVL"] > 0).astype(int)
     X_test["PED_INVOLVED"] = (X_test["NON_INVL"] > 0).astype(int)
