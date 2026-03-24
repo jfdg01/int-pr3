@@ -75,7 +75,7 @@ def preprocess(df_train, df_test):
 
 def get_model():
     """Return the classifier to evaluate."""
-    return ExtraTreesClassifier(n_estimators=1000, max_features="log2", min_samples_split=15, random_state=0, n_jobs=-1)
+    return ExtraTreesClassifier(n_estimators=1000, max_features="log2", min_samples_split=20, random_state=0, n_jobs=-1)
 
 
 # ---------------------------------------------------------------------------
