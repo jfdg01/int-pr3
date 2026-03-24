@@ -78,7 +78,6 @@ def get_model():
     return ExtraTreesClassifier(
         n_estimators=1000,
         max_features="log2",
-        min_samples_leaf=2,
         random_state=RANDOM_STATE,
         n_jobs=-1,
     )
