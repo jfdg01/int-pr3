@@ -36,6 +36,12 @@ RANDOM_STATE = 42
 # Preprocessing  — agent modifies this section
 # ---------------------------------------------------------------------------
 
+def add_cyclical(df, col, period):
+    df[f"{col}_sin"] = np.sin(2 * np.pi * df[col] / period)
+    df[f"{col}_cos"] = np.cos(2 * np.pi * df[col] / period)
+    return df.drop(columns=[col])
+
+
 def preprocess(df_train, df_test):
     """
     Preprocess training and test data.
@@ -52,12 +58,12 @@ def preprocess(df_train, df_test):
             X[col] = X[col].fillna(mode_val[0])
             X_test[col] = X_test[col].fillna(mode_val[0])
 
-    # Encode categoricals with one-hot encoding
-    cat_cols = X.select_dtypes(include="object").columns.tolist()
-    X = pd.get_dummies(X, columns=cat_cols, drop_first=True)
-    X_test = pd.get_dummies(X_test, columns=cat_cols, drop_first=True)
+    # Cyclical encoding for time features
+    X = add_cyclical(X, "MONTH", 12)
+    X_test = add_cyclical(X_test, "MONTH", 12)
+    X = add_cyclical(X, "HOUR_I", 24)
+    X_test = add_cyclical(X_test, "HOUR_I", 24)
 
-    # Align columns (test may have different dummies after encoding)
     X_test = X_test.reindex(columns=X.columns, fill_value=0)
 
     return X, y, X_test
@@ -70,7 +76,8 @@ def preprocess(df_train, df_test):
 def get_model():
     """Return the classifier to evaluate."""
     return RandomForestClassifier(
-        n_estimators=100,
+        n_estimators=500,
+        min_samples_leaf=2,
         random_state=RANDOM_STATE,
         n_jobs=-1,
     )
