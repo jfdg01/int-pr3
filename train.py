@@ -75,9 +75,10 @@ def preprocess(df_train, df_test):
 
 def get_model():
     """Return the classifier to evaluate."""
-    et = ExtraTreesClassifier(n_estimators=500, max_features="log2", random_state=RANDOM_STATE, n_jobs=-1)
-    rf = RandomForestClassifier(n_estimators=500, max_features="sqrt", random_state=RANDOM_STATE, n_jobs=-1)
-    return VotingClassifier(estimators=[("et", et), ("rf", rf)], voting="soft", n_jobs=-1)
+    et1 = ExtraTreesClassifier(n_estimators=400, max_features="log2", random_state=0, n_jobs=-1)
+    et2 = ExtraTreesClassifier(n_estimators=400, max_features="log2", random_state=1, n_jobs=-1)
+    et3 = ExtraTreesClassifier(n_estimators=400, max_features="log2", random_state=2, n_jobs=-1)
+    return VotingClassifier(estimators=[("et1", et1), ("et2", et2), ("et3", et3)], voting="soft", n_jobs=-1)
 
 
 # ---------------------------------------------------------------------------
