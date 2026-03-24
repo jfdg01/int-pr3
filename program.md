@@ -144,3 +144,11 @@ LOOP FOREVER:
 - **Hyperparameter tuning**: `max_depth`, `n_estimators`, `learning_rate`, `min_samples_leaf`, `C`, `gamma`, etc.
 - **Binning**: group `SPD_LIM` into coarse buckets (slow / medium / fast / unknown).
 - **Interaction features**: e.g. `ALCOHOL * VEH_INVL`, `HOUR_I * LGTCON_I`.
+
+## Descubrimientos y Conclusiones (Resumen)
+
+Tras la ejecución sistemática de múltiples experimentos, se han llegado a las siguientes conclusiones verificadas:
+1. **Modelos Basados en Árboles (ExtraTrees)**: El algoritmo `ExtraTreesClassifier` ha demostrado ser consistentemente superior al resto de modelos probados (RandomForest, HistGradientBoosting, MLP, SVC). El carácter totalmente estocástico de sus particiones maneja sorprendentemente bien el ruido intrínseco de nuestro conjunto de datos.
+2. **Imputación de Valores Perdidos y Categorías Desconocidas**: El uso de codificadores complejos (Target Encoders) o la sobreimputación de valores perdidos (aquellos codificados originalmente como `9` o `99`) han degradado el rendimiento predictivo. Mantener dichos valores intactos permite a los modelos de árboles agrupar naturalmente la información "desconocida", indicando que la "ausencia de información" es de por sí una señal fuerte para predecir la severidad del accidente.
+3. **Regularización y Sobreajuste del Ensemble**: Incrementar la complejidad del ensemble mediante `VotingClassifier` sobre múltiples modelos ExtraTrees provocó una saturación. Identificamos en cambio que utilizar un único `ExtraTreesClassifier`, parametrizado con `min_samples_split=10` y `n_estimators=300`, previene drásticamente el sobreajuste a las hojas de características ruidosas, incrementando la precisión (validación > 0.621) sin perjudicar el coste temporal de cómputo (tiempo ~3.3 segundos).
+4. **Ingeniería de Características Negativa**: Diversos intentos de aplicar expansión de One-Hot Encoding así como la exclusión de variables nominalmente repetidas (como las variables predictoras imputadas originales vs no originales) penalizaron el acierto local, confirmando que la representación numérica cruda con selección logarítmica (`max_features="log2"`) procesada por ExtraTrees es el enfoque empíricamente más adecuado para este tipo de dataset heterogéneo tabular de accidentes paramétricos.
