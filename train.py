@@ -14,7 +14,7 @@ import warnings
 
 import numpy as np
 import pandas as pd
-from sklearn.ensemble import RandomForestClassifier
+from sklearn.ensemble import ExtraTreesClassifier, RandomForestClassifier
 from sklearn.metrics import accuracy_score
 from sklearn.model_selection import StratifiedKFold
 
@@ -75,7 +75,7 @@ def preprocess(df_train, df_test):
 
 def get_model():
     """Return the classifier to evaluate."""
-    return RandomForestClassifier(
+    return ExtraTreesClassifier(
         n_estimators=500,
         min_samples_leaf=2,
         random_state=RANDOM_STATE,
