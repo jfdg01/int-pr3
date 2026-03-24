@@ -14,7 +14,7 @@ import warnings
 
 import numpy as np
 import pandas as pd
-from sklearn.ensemble import ExtraTreesClassifier, RandomForestClassifier
+from sklearn.ensemble import ExtraTreesClassifier, RandomForestClassifier, VotingClassifier
 from sklearn.metrics import accuracy_score
 from sklearn.model_selection import StratifiedKFold
 
@@ -75,12 +75,9 @@ def preprocess(df_train, df_test):
 
 def get_model():
     """Return the classifier to evaluate."""
-    return ExtraTreesClassifier(
-        n_estimators=1000,
-        max_features="log2",
-        random_state=RANDOM_STATE,
-        n_jobs=-1,
-    )
+    et = ExtraTreesClassifier(n_estimators=500, max_features="log2", random_state=RANDOM_STATE, n_jobs=-1)
+    rf = RandomForestClassifier(n_estimators=500, max_features="sqrt", random_state=RANDOM_STATE, n_jobs=-1)
+    return VotingClassifier(estimators=[("et", et), ("rf", rf)], voting="soft", n_jobs=-1)
 
 
 # ---------------------------------------------------------------------------
